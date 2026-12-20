@@ -36,11 +36,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --mixed origin/main
           git add 03_Excel/Оборудование_и_расчёты.xlsx 05_Презентация/Итоги_обучения_ОИТ.pptx
           if git diff --cached --quiet; then
             echo "No generated file changes"
           else
-            git commit -m "Создать готовые файлы Excel и PowerPoint"
-            git pull --rebase origin main
-            git push
+            git commit -m "Обновить готовые файлы Excel и PowerPoint"
+            git push origin HEAD:main
           fi
