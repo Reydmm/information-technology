@@ -1,0 +1,39 @@
+name: Build office project files
+
+on:
+  push:
+    paths-ignore:
+      - "03_Excel/*.xlsx"
+      - "05_Презентация/*.pptx"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install libraries
+        run: pip install openpyxl python-pptx
+      - name: Generate Excel workbook and PowerPoint
+        run: |
+          python 03_Excel/Создание_таблицы.py
+          python 05_Презентация/Создание_презентации.py
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 03_Excel/Оборудование_и_расчёты.xlsx 05_Презентация/Итоги_обучения_ОИТ.pptx
+          if git diff --cached --quiet; then
+            echo "No generated file changes"
+          else
+            git commit -m "Создать готовые файлы Excel и PowerPoint"
+            git push
+          fi
